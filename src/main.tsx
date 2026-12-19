@@ -567,9 +567,11 @@ function App() {
           </>
         )}
         <footer>
-          {import.meta.env.VITE_HOSTED
-            ? '공용 가상 차량 · 경보 확인은 모든 방문자에게 반영됩니다.'
-            : '가상 차량 데이터 · 실제 GPS 및 배차 시스템과 연결되지 않습니다.'}
+          {import.meta.env.MODE === 'render'
+            ? '모든 방문자가 가상 차량을 공유합니다. 서버 절전·재시작 시 이력이 초기화됩니다.'
+            : import.meta.env.VITE_HOSTED
+              ? '공용 가상 차량 · 경보 확인은 모든 방문자에게 반영됩니다.'
+              : '가상 차량 데이터 · 실제 GPS 및 배차 시스템과 연결되지 않습니다.'}
           <button className="plain" type="button" onClick={() => show(true)}>
             <Radio />
             연결 진단

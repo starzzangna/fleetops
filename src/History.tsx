@@ -90,6 +90,7 @@ export function History({
     <section className="panel logs" aria-busy={!result && !failed}>
       <div className="panelhead">
         <h2>이벤트 이력</h2>
+        {import.meta.env.MODE === 'render' && <small>SQLite · 임시 저장</small>}
         {import.meta.env.VITE_HOSTED && <small>최근 12,000건 · D1</small>}
         <button
           type="button"

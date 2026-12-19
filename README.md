@@ -14,12 +14,20 @@
 
 </details>
 
-## 공개용 서버
+## Render 웹 서비스
 
-공개 빌드는 Cloudflare Worker에서 WSS 연결과 D1 SQL을 사용합니다. 하나의 관제 센터를 공유하므로 다른 방문자에게도 경보 확인이 반영됩니다. 화면의 연결 상태를 누르면 통신 방식·최종 순번·재생 건수를 볼 수 있습니다.
+[배포 설정](render.yaml)은 공개 GitHub 저장소의 main 브랜치를 싱가포르 리전의 무료 Node.js 서비스 한 대에 배포하도록 구성했습니다. 서버가 웹 화면과 API, WebSocket을 같은 포트에서 제공하며 브라우저는 HTTPS에서 WSS로 연결합니다. 모든 방문자는 같은 가상 차량과 경보 상태를 공유합니다.
+
+- Node.js 24.24.0과 pnpm 11.25.0으로 `pnpm install --frozen-lockfile --prod=false`, `pnpm run build:render`, `node server/index.ts`를 순서대로 실행합니다. Render가 지정하는 `PORT`를 사용하며 `RENDER=true`이면 기본 호스트는 `0.0.0.0`입니다.
+- `/healthz`는 SQLite 메타데이터 조회가 성공하면 준비 완료 상태만 반환합니다. 배포 키나 외부 데이터베이스 계정은 필요하지 않습니다.
+- [무료 인스턴스](https://render.com/docs/free)는 15분 동안 수신 트래픽이 없으면 절전될 수 있습니다. 다시 열 때 시작 시간이 필요합니다. 절전·재시작·재배포 시 임시 디스크의 SQLite 이력이 초기화됩니다. 장기 보관이 필요한 데이터는 입력하지 마세요.
+
+## Worker 대체 구성
+
+Worker 빌드는 Cloudflare Worker에서 WSS 연결과 D1 SQL을 사용합니다. 하나의 관제 센터를 공유하므로 다른 방문자에게도 경보 확인이 반영됩니다. 화면의 연결 상태를 누르면 통신 방식·최종 순번·재생 건수를 볼 수 있습니다.
 
 - `pnpm build:worker`는 웹 화면과 Worker를 묶어 `dist/server/index.js`를 생성합니다. 배포 시 D1을 `DB`에 연결하고 [마이그레이션](drizzle/0000_fleet.sql)을 먼저 적용합니다. 로컬 서버와 별도 데이터베이스입니다.
-- 공개 버전은 마지막 응답 1초 뒤 같은 WSS 연결로 다음 묶음을 요청합니다. 한 번에 지난 초당 6대씩 갱신합니다. 접속 공백이 60초를 넘으면 최근 4초만 생성합니다. 최근 12,000건을 조회할 수 있습니다.
+- Worker 버전은 마지막 응답 1초 뒤 같은 WSS 연결로 다음 묶음을 요청합니다. 한 번에 지난 초당 6대씩 갱신합니다. 접속 공백이 60초를 넘으면 최근 4초만 생성합니다. 최근 12,000건을 조회할 수 있습니다.
 - [공개 서버의 동시성 설계](ARCHITECTURE.md) · [Worker](server/worker.ts) · [SQL 처리](server/cloud.ts)
 
 ## 실행

@@ -12,6 +12,13 @@ async function axe(p: Page) {
     r.violations.map((x) => [x.id, x.nodes.slice(0, 2).map((n) => [n.target, n.failureSummary])]),
   ).toEqual([])
 }
+test('상태 점검은 서버 준비 여부만 보내고 이력을 노출하지 않습니다', async ({ request }) => {
+  const res = await request.get('/healthz')
+  expect(res.status()).toBe(200)
+  expect(await res.json()).toEqual({ ok: true })
+  expect(res.headers()['cache-control']).toBe('no-store')
+  expect((await request.head('/healthz')).status()).toBe(200)
+})
 test('지도·표·목록 동기화와 검색 조건 URL·키보드 복원', async ({ page: p }) => {
   await open(p)
   await expect(p.locator('.marker')).toHaveCount(24)

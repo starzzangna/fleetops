@@ -10,6 +10,8 @@ function setting(key: string, fallback: number, max: number) {
   if (!Number.isInteger(n) || n < 1 || n > max) throw Error(key)
   return n
 }
+const render = process.env.RENDER === 'true'
+const host = process.env.HOST || (render ? '0.0.0.0' : '127.0.0.1')
 const file = process.env.FLEET_DB || 'data/fleet.sqlite'
 mkdirSync(dirname(file), { recursive: true })
 const size = setting('FLEET_SIZE', 24, 5000)
@@ -39,6 +41,9 @@ const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
 }
 const server = createServer((req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff')
+  res.setHeader('X-Frame-Options', 'DENY')
+  res.setHeader('Referrer-Policy', 'no-referrer')
   function json(body: unknown, status = 200) {
     res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
     res.end(JSON.stringify(body))
@@ -47,6 +52,10 @@ const server = createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://localhost')
     const path = url.pathname
     const q = url.searchParams
+    if (path === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) {
+      store.db.prepare('SELECT epoch FROM meta').get()
+      return json({ ok: true })
+    }
     if (path === '/api/history' && req.method === 'GET') {
       const id = q.get('id') || ''
       const kind = q.get('kind') || ''
@@ -134,6 +143,6 @@ setInterval(() => {
     console.error(e)
   }
 }, 1000)
-server.listen(port, process.env.HOST || '127.0.0.1', () =>
-  console.log(`FleetOps http://127.0.0.1:${port} · ${size}대 · 초당 ${rate}건`),
+server.listen(port, host, () =>
+  console.log(`FleetOps http://${host}:${port} · ${size}대 · 초당 ${rate}건`),
 )

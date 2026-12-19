@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: fleetops-starzzangna
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    autoDeployTrigger: off
+    buildCommand: npx --yes pnpm@11.25.0 install --frozen-lockfile --prod=false && npx --yes pnpm@11.25.0 run build:render
+    startCommand: node server/index.ts
+    healthCheckPath: /healthz

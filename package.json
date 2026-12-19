@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "node --watch server/index.ts --dev",
     "build": "vite build",
-    "build:worker":"node scripts/build-worker.mjs",
+    "build:render": "vite build --mode render",
+    "build:worker": "node scripts/build-worker.mjs",
     "lint": "biome lint src server shared scripts tests vite.config.ts playwright.config.ts load.config.ts live.config.ts",
     "typecheck": "tsc --noEmit",
     "unit": "node --test tests/*.test.ts",
