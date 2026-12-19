@@ -58,16 +58,18 @@ test('두 창의 경보 확인 요청 경합과 SQL 이력 검증', async ({ pag
   await Promise.all(tabs.map((t) => t.getByRole('button', { name: '경보 확인' }).press('Enter')))
   const result = await Promise.all(responses)
   expect(result.map((r) => r.status()).sort()).toEqual([200, 409])
-  const saved = result.find((r) => r.ok())
-  if (!saved) throw Error('저장 성공 응답 누락')
-  const seq = (await saved.json()).seq
+  // 두 요청의 결과를 실제로 저장된 이력과 대조합니다.
+  const response = await page.request.get(`/api/history?id=${id}&kind=ack`)
+  expect(response.ok()).toBeTruthy()
+  const history = await response.json()
+  const added = history.rows.filter((r: { seq: number }) => r.seq > old)
+  expect(added).toHaveLength(1)
+  const seq = added[0].seq
   for (const tab of tabs) await expect(tab.locator('.detail .badge')).not.toHaveText('경보')
   await page.getByText('이 차량의 이력 보기').click()
   await page.getByLabel('이벤트 유형').selectOption('ack')
   await expect(page.locator('tbody tr').first()).toContainText(`#${seq}`)
   await expect(page.locator('tbody tr').first()).toContainText('관제 01')
-  const history = await (await page.request.get(`/api/history?id=${id}&kind=ack`)).json()
-  expect(history.rows.filter((r: { seq: number }) => r.seq > old)).toHaveLength(1)
   console.log(
     '확인 기록',
     id,

@@ -4,6 +4,16 @@
 
 차량, 도로, GPS 좌표, 운행 신호와 담당자 이름은 가상입니다. WebSocket 통신, SQLite 파일 저장, 경보 중복 방지와 구간 재생은 실제로 동작합니다. 외부 지도 API나 계정이 필요하지 않습니다.
 
+[검증 기록](docs/validation.md) · [아키텍처와 동시성 설계](ARCHITECTURE.md)
+
+<details>
+<summary>모바일 관제와 경보 확인 이력 보기 · 로컬 Worker, 390px</summary>
+
+<img src="docs/mobile-map.png" alt="가상 차량 24대의 상태와 서울권 위치 지도" width="320">
+<img src="docs/mobile-history.png" alt="FL-1003의 연료 부족 경보 확인 이력 한 건" width="320">
+
+</details>
+
 ## 공개용 서버
 
 공개 빌드는 Cloudflare Worker에서 WSS 연결과 D1 SQL을 사용합니다. 하나의 관제 센터를 공유하므로 다른 방문자에게도 경보 확인이 반영됩니다. 화면의 연결 상태를 누르면 통신 방식·최종 순번·재생 건수를 볼 수 있습니다.
