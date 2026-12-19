@@ -1,0 +1,43 @@
+{
+  "name": "fleetops",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch server/index.ts --dev",
+    "build": "vite build",
+    "build:worker":"node scripts/build-worker.mjs",
+    "lint": "biome lint src server shared scripts tests vite.config.ts playwright.config.ts load.config.ts",
+    "typecheck": "tsc --noEmit",
+    "unit": "node --test tests/*.test.ts",
+    "test": "playwright test",
+    "verify": "pnpm lint && pnpm typecheck && pnpm unit && pnpm build && pnpm test",
+    "start": "node server/index.ts",
+    "bench": "node scripts/bench.ts",
+    "bench:ui": "playwright test --config load.config.ts"
+  },
+  "dependencies": {
+    "@forma-ui/react": "file:./vendor/forma-ui-react-0.1.0.tgz",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "0.577.0",
+    "pretendard": "1.3.9",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^24",
+    "@playwright/test": "1.66.1",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.11",
+    "typescript": "~5.9.3",
+    "vite": "8.4.4",
+    "@vitejs/plugin-react": "6.3.1",
+    "@types/ws": "^8.18.1"
+  }
+}

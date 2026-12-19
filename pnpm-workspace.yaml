@@ -1,0 +1,6 @@
+overrides:
+  '@forma-ui/tokens': file:./vendor/forma-ui-tokens-0.1.0.tgz
+minimumReleaseAgeExclude:
+  - '@playwright/test@1.66.1'
+  - playwright-core@1.66.1
+  - playwright@1.66.1
